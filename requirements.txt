@@ -1,0 +1,9 @@
+# Core (runs the synthetic demo and tests)
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+opencv-python>=4.9
+matplotlib>=3.8
+pytest>=8
+# Real footage: person detector. Install torch first (CUDA build on the GPU PC), see README.
+ultralytics>=8.3
