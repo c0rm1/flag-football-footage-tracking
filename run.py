@@ -78,10 +78,17 @@ def main() -> None:
         lab, _, sse = kmeans(vecs, a.route_k, seed=0)
         route_chart(vecs, lab, ids, str(out / "routes.png"))
         report["route_clusters"] = {int(i): int(l) for i, l in zip(ids, lab)}
+    report["top_speed_yds"] = summ.set_index("nflId")["top_speed_yds"].to_dict()
+    from flagtrack.coverage import analyse, coverage_chart, save as save_cov   # roles (QB, C, X, Y, Z / R, SC, WC, SS, WS) + coverage
+    t0 = res.tracking["time"].min() + (snap_fid - 1) / 10
+    cov = analyse(res.tracking, a.offense, t0, throw_t)
+    save_cov(cov, str(out / "coverage.json")); coverage_chart(res.tracking, cov, str(out / "coverage.png"), a.offense)
+    report["coverage"] = f"{cov.family}: {cov.detail}"
     if not a.no_video:
         side_by_side(a.video, res.raw, res.tracking, fps, str(out / "side_by_side.mp4"),
                      start=start, end=a.end)
-    report["top_speed_yds"] = summ.set_index("nflId")["top_speed_yds"].to_dict()
+        from flagtrack.liquid import liquid_reveal   # vertical camera -> model -> data clip for the reel
+        liquid_reveal(a.video, res.raw, res.tracking, fps, str(out / "liquid.mp4"), start=start, end=a.end, cov=cov)
     (out / "report.json").write_text(json.dumps(report, indent=2, default=float))
     print(json.dumps({k: v for k, v in report.items() if not isinstance(v, dict)}, indent=2, default=float))
     print(f"Outputs in {out.resolve()}")

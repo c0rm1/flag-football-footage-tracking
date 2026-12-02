@@ -26,14 +26,21 @@ class RunResult:
 
 
 def field_mask(shape, H_img2field: np.ndarray, margin_yd: float = 2.0) -> np.ndarray:
-    """Pixels whose ground point lies on the field (+ margin). Removes bench/crowd."""
-    corners = np.array([[-margin_yd, -margin_yd], [FIELD_LENGTH + margin_yd, -margin_yd],
-                        [FIELD_LENGTH + margin_yd, FIELD_WIDTH + margin_yd],
-                        [-margin_yd, FIELD_WIDTH + margin_yd]])
-    poly = apply_h(np.linalg.inv(H_img2field), corners)
-    m = np.zeros(shape[:2], np.uint8)
-    cv2.fillPoly(m, [np.round(poly).astype(np.int32)], 255)
-    return m
+    """Pixels whose ground point lies on the field (+ margin). Removes bench/crowd.
+    Maps every pixel to the field (on a coarse grid) rather than projecting the field's
+    corners: on a wide shot a far corner can fall past the horizon, where a projected
+    polygon flips inside out and the mask comes back empty."""
+    h, w = shape[:2]; s = 4
+    ys, xs = np.mgrid[0:h:s, 0:w:s]
+    P = np.stack([xs.ravel() + s / 2, ys.ravel() + s / 2, np.ones(xs.size)])
+    q = H_img2field @ P
+    c = np.linalg.inv(H_img2field) @ np.array([FIELD_LENGTH / 2, FIELD_WIDTH / 2, 1.0])
+    ref = np.sign((H_img2field @ (c / c[2]))[2])        # homographies are defined up to sign
+    ok = q[2] * ref > 1e-9
+    fx, fy = q[0] / np.where(ok, q[2], 1), q[1] / np.where(ok, q[2], 1)
+    inside = ok & (fx >= -margin_yd) & (fx <= FIELD_LENGTH + margin_yd) & (fy >= -margin_yd) & (fy <= FIELD_WIDTH + margin_yd)
+    small = inside.reshape(xs.shape).astype(np.uint8) * 255
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
 
 
 def _merged(box, dets, max_aspect: float = 0.75) -> bool:
