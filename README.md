@@ -85,3 +85,27 @@ COMP40370 Data Mining: spatiotemporal data (Ch 9), missing values and noise (Ch 
 ## Data attribution
 
 Footage: 2026 Claddagh League playoff finals, streamed by UCD American Football. It's used here for non-commercial analysis; ask the club before republishing clips. Detector: Ultralytics YOLO11, pretrained on COCO.
+
+## Running it on the Claddagh Bowl stream
+
+`claddagh.py` takes the real footage from download to the site in eight steps (fetch, sample, label, review, train, scan, play, publish); its docstring lists the commands. In short: the stock detector is fine-tuned on frames from the final itself, auto-labelled by a larger model (pseudo-labelling) and checked by eye, and the `train` step reports recall on held-out frames for the stock and the fine-tuned model so the gain is measured. `play N` calibrates and tracks one play; `publish N` writes the vertical liquid clip (camera, model view, top-down data) and the headline numbers into the site.
+
+## Claddagh Bowl run (Day 1 results)
+
+What came out of the 2 h 36 min stream, all in `results/`:
+
+| Step | Result |
+|---|---|
+| `scan` (motion bursts on the pitch) | 107 candidate plays, `results/plays.csv` |
+| `label` + `train` (YOLO11x teacher -> YOLO11s student, 588 train / 98 held-out frames) | recall 0.914 -> 0.960, mAP50 0.972 -> 0.982 on held-out frames (`training_report.json`) |
+| Calibration, play 43 (10 clicked landmarks) | 1.18 yd mean reprojection error (`config/claddagh_play43.json`) |
+| Play 42, the real snap at 1:01:41 | tracking in `results/claddagh_play42/` |
+
+Tools added during the run:
+
+- `scan_chunk.py`: resumable motion scan, for shells that cap a command's run time; `claddagh.py scan` reuses its `energy.npy`.
+- `backcal.py`: carries a calibration to another frame by chaining the camera motion, so one set of clicks covers neighbouring plays.
+- `rerender.py`: re-derives teams, coverage and the reveal clip from a finished run with a hand-checked `teams.json` (no detector needed).
+- `flagtrack/pipeline.field_mask` now maps pixels to the field instead of projecting the field's corners; on a wide shot a far corner can fall past the horizon, where the projected polygon flipped inside out and masked every player.
+
+**Known limit:** the coverage read is not reliable on this footage yet. At 360p the two light kits (cyan and white) don't separate by colour, so teams were checked by eye, and the five players bunched on the line at the snap aren't tracked individually, so roles are assigned a beat late. The coverage output for play 42 is kept for transparency, not as a finding.

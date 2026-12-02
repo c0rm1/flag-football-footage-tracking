@@ -1,0 +1,46 @@
+{
+  "family": "Zone (no deep)",
+  "detail": "zone: 0 deep, 4 underneath",
+  "strong_side": "right",
+  "los_x": 44.34,
+  "attacking": "+x",
+  "roles": {
+    "5": "QB",
+    "14": "C",
+    "16": "X",
+    "22": "Z",
+    "8": "Y",
+    "21": "H",
+    "25": "WC",
+    "32": "N",
+    "3": "N",
+    "9": "N",
+    "10": "N",
+    "17": "N",
+    "20": "N",
+    "24": "N",
+    "27": "N",
+    "30": "N"
+  },
+  "assignments": {
+    "N": {
+      "type": "zone",
+      "deep": false,
+      "centre": [
+        33.84,
+        11.8
+      ],
+      "spread_yd": [
+        2.5,
+        2.5
+      ],
+      "nearest": "H",
+      "mean_yd": 2.8
+    }
+  },
+  "window_s": [
+    3702.0,
+    3705.0
+  ],
+  "rules": "over the window from the snap to the throw (or 3 s):\n  man   it moves with one receiver: of the receivers within 7 yd on average who actually ran\n        (> 3 yd), the one whose frame-to-frame direction it matches best, if that match is a\n        mean cosine of 0.6 or more and the defender itself moved more than 3 yd\n  zone  everything else; \"deep\" if it is 9+ yd past the line of scrimmage by the end\nFamily: man defenders + deep zones -> Cover 0 / 1 / 2-Man; mostly zone -> Cover 2 / 3 / 4\nby the number of deep defenders. Each rule is printed in coverage.json so it can be argued with."
+}

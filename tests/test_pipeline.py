@@ -92,3 +92,17 @@ def test_cleaning_removes_teleport():
     raw.loc[30, "x"] = 40.0                           # detector glitch: 34 yd jump
     trk, rep = to_tracking(raw, fps=30, team_of={1: 0})
     assert rep["outliers_removed"] >= 1 and trk["s"].max() < 9
+
+
+def test_coverage_reads_cover_1_on_the_known_play():
+    """Ground truth: three defenders mirror three receivers, one sits deep, one rushes -> Cover 1."""
+    import pandas as pd
+    from flagtrack.coverage import analyse
+    from make_synthetic import player_paths
+    t = player_paths(180); t = t[t.frame % 3 == 0]
+    trk = pd.DataFrame({"nflId": t.pid, "time": t.frame / 30, "x": t.x, "y": t.y,
+                        "club": t.team.map({"red": "light", "blue": "dark"})})
+    cov = analyse(trk, "light", 0.0, 2.5)
+    assert cov.family == "Cover 1"
+    assert cov.roles[1] == "QB" and cov.roles[10] == "R"
+    assert {cov.assign[d]["on_id"] for d in (6, 7, 8)} == {2, 3, 4}
