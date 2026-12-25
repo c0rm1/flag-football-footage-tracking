@@ -78,6 +78,19 @@ On a CPU-only machine, add `--stride 2` and keep `yolo11n.pt`. If referees are o
 - **Camera cuts.** Replays and cutaways break the camera chain. Calibrate once per play, from a wide shot.
 - **Synthetic ≠ real.** The test proves the geometry and the logic. Real accuracy also depends on the detector, motion blur and stream compression, so check it with the `--check` overlay and by spot-checking known distances (e.g. a 5 yd line-to-line run).
 
+## What's next
+
+In order. The first is the one that holds everything else back.
+
+- [ ] **Stop players swapping IDs.** The tracker goes on position alone, so a crowd can split one player in two. *Done when* appearance is part of the match, and ID switches are counted before and after on a hand-labelled play.
+- [ ] **Hand-label three real plays.** The 0.10 yd accuracy figure is from a synthetic play. *Done when* position error and ID switches are reported on real footage.
+- [ ] **Tell the two light kits apart.** Colour doesn't separate cyan from white at 360p, so teams were checked by eye. *Done when* team labels are right without a person fixing them.
+- [ ] **Get the coverage read working, or take it out.** It isn't reliable on this footage. *Done when* it's scored against plays a coach has labelled, or removed.
+- [ ] **Follow camera cuts.** Each play is calibrated by hand from a wide shot. *Done when* a cut is detected and the user is asked for a new calibration, not given bad positions.
+- [ ] **Make it usable by a club.** *Done when* a coach can upload a clip, mark the field lines and download the tracking file without opening a terminal.
+- [ ] **Run the tests on every push** with GitHub Actions.
+- [ ] Add a licence.
+
 ## Course link
 
 COMP40370 Data Mining: spatiotemporal data (Ch 9), missing values and noise (Ch 2–3), the 1.5×IQR rule (Practical 1B), k-means (Ch 8). COMP47490 Machine Learning: k-means with k-means++ written from scratch. COMP30520 Cloud Computing: Dockerfile and build/tag/run (Practicals 1–2).
